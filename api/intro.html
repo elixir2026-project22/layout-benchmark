@@ -1,0 +1,557 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>layout-benchmark &mdash; layout-benchmark  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="API" href="api.html" />
+    <link rel="prev" title="layout-benchmark" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            layout-benchmark
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">layout-benchmark</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#setup">Setup</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#quick-start">Quick start</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#input">Input</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#layouts">Layouts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#known-limits">Known limits</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#metrics">Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#adding-a-layout-a-model-or-a-metric">Adding a layout, a model or a metric</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">Licence</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">layout-benchmark</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">layout-benchmark</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/intro.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="layout-benchmark">
+<h1>layout-benchmark<a class="headerlink" href="#layout-benchmark" title="Link to this heading"></a></h1>
+<p>Benchmark of automatic layout algorithms for pathway maps in SBML, from
+<a class="reference external" href="https://biohackathon-europe.org/">BioHackathon Europe 2026</a>, project 22, <em>Open Pathway Maps: Scalable and FAIR
+Visualization of Metabolic Networks</em>.</p>
+<p>Every model is laid out with every algorithm, drawn the same way and shown side by side, next to a hand-drawn
+reference layout where there is one. Every drawing is then scored: general graph-drawing metrics, metrics for what
+a pathway map needs, and its similarity to the reference. Report: <a class="reference external" href="https://elixir2026-project22.github.io/layout-benchmark/">https://elixir2026-project22.github.io/layout-benchmark/</a>
+(per model the pictures and a table of scores; a summary page with each layout’s median rank per metric, and the median
+of project 22’s pathway layout scorer’s combined score).</p>
+<blockquote>
+<div><p>Status: 40 layouts on 47 models in 6 sets, all scored except Open Meta Maps (added, not yet run), each drawing
+checked for reproducibility (the same seed twice: <code class="docutils literal notranslate"><span class="pre">layout-benchmark</span> <span class="pre">reproducibility</span></code>, and across seeds: <code class="docutils literal notranslate"><span class="pre">--seeds</span></code>),
+with the pathway layout scorer’s combined score. Planned: SBML Layout + Render output per layout, cofactor clones and
+a split by pathway.</p>
+</div></blockquote>
+<p>Contents: <a class="reference internal" href="#setup"><span class="xref std std-ref">Setup</span></a> · <a class="reference internal" href="#input"><span class="xref std std-ref">Input</span></a> · <a class="reference internal" href="#layouts"><span class="xref std std-ref">Layouts</span></a> · <a class="reference internal" href="#metrics"><span class="xref std std-ref">Metrics</span></a> · <a class="reference internal" href="#output"><span class="xref std std-ref">Output</span></a> ·
+<a class="reference internal" href="#usage"><span class="xref std std-ref">Usage</span></a> · <a class="reference internal" href="#adding-a-layout-a-model-or-a-metric"><span class="xref std std-ref">Adding a layout, a model or a metric</span></a> · <a class="reference internal" href="#id5"><span class="xref std std-ref">Licence</span></a></p>
+<section id="setup">
+<h2>Setup<a class="headerlink" href="#setup" title="Link to this heading"></a></h2>
+<p>Requirements: <a class="reference external" href="https://docs.astral.sh/uv/">uv</a>, Graphviz (for <code class="docutils literal notranslate"><span class="pre">pygraphviz</span></code>) and Node.js (for the cytoscape.js,
+graphology and Reagraph layouts).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>tests<span class="w">                       </span><span class="c1"># the Python environment (.venv), from uv.lock</span>
+<span class="o">(</span><span class="nb">cd</span><span class="w"> </span>src/layout_benchmark/js<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span>ci<span class="o">)</span><span class="w">      </span><span class="c1"># cytoscape.js, graphology, Reagraph (package-lock.json)</span>
+uv<span class="w"> </span>run<span class="w"> </span>pytest
+</pre></div>
+</div>
+<p>External tools run in their own environments under <code class="docutils literal notranslate"><span class="pre">.tools/</span></code> (not tracked):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># MetaCarto 2 (CC BY 4.0)</span>
+git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>--branch<span class="w"> </span>v2.0.0<span class="w"> </span>https://github.com/forxhunter/MetaCarto.git<span class="w"> </span>.tools/MetaCarto
+<span class="o">(</span><span class="nb">cd</span><span class="w"> </span>.tools/MetaCarto<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="o">)</span>
+
+<span class="c1"># sbml2map (the project's own tool)</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/elixir2026-project22/sbml2map.git<span class="w"> </span>.tools/sbml2map
+<span class="o">(</span><span class="nb">cd</span><span class="w"> </span>.tools/sbml2map<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-layout.txt<span class="w"> </span>-r<span class="w"> </span>requirements-escher.txt<span class="o">)</span>
+
+<span class="c1"># automatic_layout_following_our_rules (the project's layout rules)</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/elixir2026-project22/automatic_layout_following_our_rules.git<span class="w"> </span>.tools/automatic_layout_following_our_rules
+<span class="o">(</span><span class="nb">cd</span><span class="w"> </span>.tools/automatic_layout_following_our_rules<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>networkx<span class="w"> </span>numpy<span class="w"> </span>matplotlib<span class="o">)</span>
+
+<span class="c1"># small-pathway-layout (Anja Tietz; pathway-sized maps)</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/elixir2026-project22/small-pathway-layout.git<span class="w"> </span>.tools/small-pathway-layout
+<span class="o">(</span><span class="nb">cd</span><span class="w"> </span>.tools/small-pathway-layout<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>sync<span class="o">)</span>
+
+<span class="c1"># ecmapper (GPL-3.0): draft maps from the BRENDA map</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/elixir2026-project22/ecmapper.git<span class="w"> </span>.tools/ecmapper
+<span class="o">(</span><span class="nb">cd</span><span class="w"> </span>.tools/ecmapper<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[draft-map]"</span><span class="o">)</span>
+
+<span class="c1"># Open Meta Maps (Atlas match + compose; needs Node and libavoid as in its README)</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/elixir2026-project22/Open-Meta-Maps.git<span class="w"> </span>.tools/Open-Meta-Maps
+<span class="o">(</span><span class="nb">cd</span><span class="w"> </span>.tools/Open-Meta-Maps<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>layout_atlas/requirements.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span>npm<span class="w"> </span>ci<span class="w"> </span>--prefix<span class="w"> </span>layout_atlas/runtime<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>.venv/bin/python<span class="w"> </span>project.py<span class="w"> </span>setup<span class="o">)</span><span class="w">   </span><span class="c1"># 1.7 GB</span>
+
+<span class="c1"># SBMLNetwork: its auto layout (a layout), and its reader for layouts stored in SBML</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>.tools/sbmlnetwork<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>.tools/sbmlnetwork<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">sbmlnetwork</span><span class="o">==</span><span class="m">0</span>.5.12<span class="w"> </span>ipython<span class="o">)</span>
+</pre></div>
+</div>
+<p>Each tool is optional: without it, its layout reports an error. To update one, <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code> in its folder and run
+its layout again (below).</p>
+<section id="quick-start">
+<h3>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>fetch<span class="w"> </span>benchmark.yaml<span class="w">                     </span><span class="c1"># 1. download the models into data/&lt;set&gt;/</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>run<span class="w"> </span>benchmark.yaml<span class="w"> </span>-o<span class="w"> </span>results/all<span class="w">        </span><span class="c1"># 2. lay out (hours on the big models)</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>score<span class="w"> </span>results/all<span class="w"> </span>--manifest<span class="w"> </span>benchmark.yaml<span class="w"> </span>--jobs<span class="w"> </span><span class="m">6</span><span class="w">   </span><span class="c1"># 3. the metrics</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>publish<span class="w"> </span>results/all<span class="w"> </span>results/site<span class="w"> </span>--name<span class="w"> </span>all<span class="w">   </span><span class="c1"># 4. a copy for GitHub Pages (no local paths)</span>
+</pre></div>
+</div>
+<p>The report is then in <code class="docutils literal notranslate"><span class="pre">results/all/index.html</span></code> (per model) and <code class="docutils literal notranslate"><span class="pre">results/all/summary.html</span></code> (per layout); the
+commands for part of a run, redrawing and reproducibility are under <a class="reference internal" href="#usage"><span class="xref std std-ref">Usage</span></a>.</p>
+</section>
+</section>
+<section id="input">
+<h2>Input<a class="headerlink" href="#input" title="Link to this heading"></a></h2>
+<p>All inputs are listed, with where they come from, in <span class="raw-html-md"><a href="benchmark.yaml"><code class="docutils literal"><span class="pre">benchmark.yaml</span></code></a></span> (see Usage).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Set</p></th>
+<th class="head"><p>Models</p></th>
+<th class="head"><p>Size (species, reactions)</p></th>
+<th class="head"><p>Reference layout</p></th>
+<th class="head"><p>Source, licence</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>metabolismregulation gallery</p></td>
+<td><p>21</p></td>
+<td><p>10–58, 2–26</p></td>
+<td><p>the hand-drawn map, as the SBML Layout of the gallery’s official SBML download (the same layout as its SBGN-ML map)</p></td>
+<td><p><a class="reference external" href="https://metabolismregulation.github.io/gallery/">metabolismregulation.github.io</a>, CC BY 4.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>Inborn metabolic disorders (IMD maps)</p></td>
+<td><p>11</p></td>
+<td><p>15–54, 5–22</p></td>
+<td><p>the Escher map itself</p></td>
+<td><p>Jadzia Murphy’s Escher maps drawn on Recon3D for the <a class="reference external" href="https://vmh.life/maps">VMH</a>, via the project’s <code class="docutils literal notranslate"><span class="pre">data_shared</span></code>; shown with permission, not for reuse. Only maps already online in the VMH: amino acid metabolism, glycolysis, pentose metabolism, pyruvate metabolism and the Krebs cycle; the others are unpublished</p></td>
+</tr>
+<tr class="row-even"><td><p>Stress Knowledge Map (PSS)</p></td>
+<td><p>2 (JA, SA pathways)</p></td>
+<td><p>117–193, 82–159</p></td>
+<td><p>–</p></td>
+<td><p><a class="reference external" href="https://skm.nib.si">skm.nib.si</a>, CC BY-NC 4.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>BRENDA pathways</p></td>
+<td><p>8</p></td>
+<td><p>13–102, 5–103</p></td>
+<td><p>the pathway on BRENDA’s pathway map</p></td>
+<td><p>project’s <code class="docutils literal notranslate"><span class="pre">data_shared</span></code>; map: BRENDA, CC BY 4.0</p></td>
+</tr>
+<tr class="row-even"><td><p>Reactome</p></td>
+<td><p>1</p></td>
+<td><p>101, 47</p></td>
+<td><p>Reactome’s diagram (the model’s own SBML Layout)</p></td>
+<td><p><a class="reference external" href="https://reactome.org/content/detail/R-HSA-77289">Reactome</a>: data CC0, pathway diagram CC BY 4.0 (<a class="reference external" href="https://reactome.org/license">licence</a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Genome-scale and core models</p></td>
+<td><p>4 (E. coli core, iCH360, <em>Mycoplasma</em>, iML1515)</p></td>
+<td><p>72–1877, 95–2712</p></td>
+<td><p>–</p></td>
+<td><p><a class="reference external" href="http://bigg.ucsd.edu/">BiGG Models</a> (e_coli_core via <code class="docutils literal notranslate"><span class="pre">data_shared</span></code>, iML1515 directly; educational, research and non-profit use); <a class="reference external" href="https://github.com/marco-corrao/iCH360">iCH360</a> (MIT) and <em>Mycoplasma genitalium</em> from The SEED (2013 version; licence not stated), via <code class="docutils literal notranslate"><span class="pre">data_shared</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><span class="raw-html-md"><a href="https://github.com/elixir2026-project22/data_shared"><code class="docutils literal"><span class="pre">data_shared</span></code></a></span> is private to the project. Left out as too
+large for most layouts (hours per layout, mostly timeouts): Human2, the whole PSS and CKN.</p>
+<p>How the references are read:</p>
+<ul class="simple">
+<li><p>gallery: the official SBML download carries the map’s own layout (SBML Layout, matched by id) and the species’
+SBO terms (their SBGN classes); its names are the labels;</p></li>
+<li><p>IMD maps: they come without SBML, so the model is made from each map (its reactions with all their metabolites
+and stoichiometry; compartments from the metabolite ids), and the map is the reference;</p></li>
+<li><p>BRENDA pathways: read from <a class="reference external" href="https://github.com/elixir2026-project22/ecmapper">ecmapper</a>’s export of BRENDA’s map
+(<code class="docutils literal notranslate"><span class="pre">BRENDA_map_reactions.json</span></code>: every enzyme and metabolite node with its position and size); reactions matched by
+BRENDA reaction id, then EC number; metabolites by name. The map doesn’t say which main metabolite is consumed and
+which produced, so edges take their direction from the model.</p></li>
+</ul>
+<p>Each model is read as one graph: species and reactions as nodes, one edge per reactant, product and modifier, and
+compartments as parents. Each species gets its SBGN class from its SBO term (or from the model’s SBGN file), and
+each modifier its SBGN arc (catalysis, inhibition, stimulation, …).</p>
+</section>
+<section id="layouts">
+<h2>Layouts<a class="headerlink" href="#layouts" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Family</p></th>
+<th class="head"><p>Algorithms</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/elixir2026-project22/automatic_layout_following_our_rules">automatic_layout_following_our_rules</a> (<code class="docutils literal notranslate"><span class="pre">proj22-rules</span></code>)</p></td>
+<td><p>the project’s layout rules: cycles as rings, pathways as layered backbones, cofactors written inside the reaction box (whole model in one drawing)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/elixir2026-project22/small-pathway-layout">small-pathway-layout</a></p></td>
+<td><p>pathway-sized maps (up to 150 reactions): a main line (a known pathway such as glycolysis, else the longest chain) with branches off it, curated cycles (TCA, urea, methionine, Calvin, glyoxylate) as rings, main metabolites and cofactors from the source’s annotations, cofactors as clones</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/elixir2026-project22/ecmapper/blob/main/DRAFT_MAP.md">ecmapper</a> (<code class="docutils literal notranslate"><span class="pre">ecmapper-brenda</span></code>, <code class="docutils literal notranslate"><span class="pre">-packed</span></code>)</p></td>
+<td><p>draft maps from the BRENDA pathway map, matched by EC number: the subsystems arranged with few crossing links, or packed without them</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/forxhunter/MetaCarto">MetaCarto</a></p></td>
+<td><p>constructive layout of metabolic maps (whole-model canvas)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/elixir2026-project22/sbml2map">sbml2map</a></p></td>
+<td><p>constraint-based, on a grid (an exact optimisation with a time limit; heuristic placement on large models)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/elixir2026-project22/Open-Meta-Maps">Open Meta Maps</a> (<code class="docutils literal notranslate"><span class="pre">open-meta-maps</span></code>)</p></td>
+<td><p>Atlas-matched curated fragments completed with Bézier routing (<code class="docutils literal notranslate"><span class="pre">project.py</span> <span class="pre">compose</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/sys-bio/SBMLNetwork">SBMLNetwork</a></p></td>
+<td><p>its auto layout</p></td>
+</tr>
+<tr class="row-odd"><td><p>cytoscape.js</p></td>
+<td><p>fCoSE and CoSE-Bilkent (also with compartments as groups: reactions are placed in the compartment of their reactants and products, or their SBML Level 3 compartment where set; transports stay between), CoSE, cola, dagre, klay, ELK (layered, stress, force, mrtree)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://www.sigmajs.org/">Sigma.js</a> / <a class="reference external" href="https://graphology.github.io/">graphology</a></p></td>
+<td><p>ForceAtlas2, the layout Sigma.js uses (from graphology, with its inferred settings, 500 iterations), alone and followed by noverlap (overlap removal, with our node sizes)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://reagraph.dev/">Reagraph</a></p></td>
+<td><p>its force-directed layout (<code class="docutils literal notranslate"><span class="pre">forceDirected2d</span></code>, d3-force), alone and with nodes grouped by compartment (its <code class="docutils literal notranslate"><span class="pre">clusterAttribute</span></code>: species by compartment, reactions as for cytoscape.js’s compartment layouts); it draws no compartment boxes</p></td>
+</tr>
+<tr class="row-even"><td><p>Graphviz</p></td>
+<td><p>dot, neato, fdp, sfdp, twopi, circo</p></td>
+</tr>
+<tr class="row-odd"><td><p>igraph</p></td>
+<td><p>Fruchterman–Reingold, Kamada–Kawai, DrL, graphopt, LGL, MDS, Sugiyama</p></td>
+</tr>
+<tr class="row-even"><td><p>networkx</p></td>
+<td><p>spring, Kamada–Kawai, spectral</p></td>
+</tr>
+<tr class="row-odd"><td><p>planned</p></td>
+<td><p>UNICON, Metabopolis</p></td>
+</tr>
+<tr class="row-even"><td><p>not included</p></td>
+<td><p>Reagraph’s tree, radial and hierarchical layouts (they need acyclic graphs or trees; pathways have cycles); NVL, the Neo4j Visualization Library (its licence allows it only with Neo4j’s commercial products)</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">layout-benchmark</span> <span class="pre">layouts</span></code> lists them in the report’s order, from the expected most promising for pathway maps to
+the least, with their group, documentation and (for the external tools) whether the tool is set up. Every run gets
+a fixed seed and a timeout (300 s); a timeout kills the layout with the tools it started.</p>
+<p>What the tools draw is kept as is: the pathway-specific tools write Escher maps, read back with their clones (a
+metabolite or reaction drawn more than once) and edge routes; SBMLNetwork’s and cytoscape.js’s compartment boxes
+are kept.</p>
+<section id="known-limits">
+<h3>Known limits<a class="headerlink" href="#known-limits" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>MetaCarto, sbml2map and ecmapper read the model as a metabolic network and leave out species that are only
+modifiers (enzymes, regulators). sbml2map also leaves out inorganic species (water, protons, O2, CO2, phosphate,
+ammonium) and the reactions with nothing else, fails on variable stoichiometry (the PSS models), and its
+optimisation stops at a time limit (<code class="docutils literal notranslate"><span class="pre">--time-limit</span></code>, 60 s), so its result can depend on the machine’s speed.
+(sbml2map replaced sbml2escher on 2026-11-11, when that repository went away: same options and output.)</p></li>
+<li><p>MetaCarto ignores the model’s SBML Layout (the same map without it). It needs flux bounds for pFBA and otherwise
+falls back to <code class="docutils literal notranslate"><span class="pre">--no-fba</span></code>.</p></li>
+<li><p>Open Meta Maps needs its Atlas DB, Node layout backend and libavoid routers (<code class="docutils literal notranslate"><span class="pre">project.py</span> <span class="pre">setup</span></code>); coverage
+depends on Atlas matches, so some model nodes may be left out. Its job process pins <code class="docutils literal notranslate"><span class="pre">PYTHONHASHSEED=0</span></code>
+(the benchmark still sets the parent tool env from the run seed). It reuses the layout of curated maps, by design,
+and its Atlas holds some of this benchmark’s references (the gallery’s maps, BRENDA’s map, Reactome’s diagrams).
+So each of its drawings says how much it reused, as the tool reports it (<code class="docutils literal notranslate"><span class="pre">reaction_provenance.json</span></code>: the share of
+reactions whose layout comes from a curated map, <code class="docutils literal notranslate"><span class="pre">reused_share</span></code>, and from which kinds of map, <code class="docutils literal notranslate"><span class="pre">reused_sources</span></code>;
+in the picture’s caption and, as a median, in the summary), and every layout’s comparison with the reference
+says how much of the reference is drawn as it is there (<code class="docutils literal notranslate"><span class="pre">reference_kept</span></code>). On F001-glycolysis, for example, it
+took 67% of the reactions’ layout from the gallery’s own map and drew 36% of the reference as it is (graphviz-dot:
+8% by chance); on the urea cycle 91% came from other maps (Reactome, Human-GEM), and 5% of the reference is kept.</p></li>
+<li><p>small-pathway-layout runs with its defaults: it refuses models of more than 150 reactions (an error row), and
+doesn’t draw modifiers, protons, exchange reactions or biomass and other pseudo-reactions (it draws those as small
+drains, which aren’t read). It merges species that share a name or annotation (<code class="docutils literal notranslate"><span class="pre">--no-name-match</span></code> would turn
+the name part off), and ignores the seed (deterministic). Not used: its <code class="docutils literal notranslate"><span class="pre">--previous</span></code> (extend an existing map,
+<a class="reference external" href="https://github.com/elixir2026-project22/layout-benchmark/issues/18">#18</a>) and <code class="docutils literal notranslate"><span class="pre">--notation</span> <span class="pre">sbgn</span></code>.</p></li>
+<li><p>automatic_layout_following_our_rules writes cofactors inside the reaction boxes instead of drawing them as nodes (our
+pictures don’t show that text). It ignores the seed and is slow on large models in one drawing. It doesn’t write a drawing that breaks its own rules; the benchmark runs it with
+<code class="docutils literal notranslate"><span class="pre">--write-failing</span></code> (<a class="reference external" href="https://github.com/elixir2026-project22/automatic_layout_following_our_rules/pull/3">its PR #3</a>),
+so such drawings are shown (the picture doesn’t say which of its rules failed).</p></li>
+<li><p>ecmapper draws only the reactions it can match to the BRENDA map (by EC number, or added next to matched ones),
+and puts subsystems drawn elsewhere already on a separate map (<code class="docutils literal notranslate"><span class="pre">set_aside</span></code>), which isn’t read; its <code class="docutils literal notranslate"><span class="pre">--split</span></code> mode
+(several maps, no common coordinates) isn’t used.</p></li>
+<li><p>SBMLNetwork’s auto layout takes no seed: it gives a different drawing on every run. (The Graphviz layouts run in a
+clean process, so fdp too gives one drawing per seed:
+<a class="reference external" href="https://github.com/elixir2026-project22/layout-benchmark/pull/21">#21</a>.)</p></li>
+<li><p>MetaCarto has no seed of its own, but its map depends on the order of Python’s sets, which changes from process to
+process: the tools’ Python runs with <code class="docutils literal notranslate"><span class="pre">PYTHONHASHSEED</span></code> set to the run’s seed, so that a seed gives one map.</p></li>
+<li><p>ELK (the <code class="docutils literal notranslate"><span class="pre">cytoscape-elk-*</span></code> layouts) has its own random generator: the run’s seed is passed to it as
+<code class="docutils literal notranslate"><span class="pre">elk.randomSeed</span></code> = seed + 1, because ELK takes 0 as “a seed from the system clock” (a different drawing on every
+run). So the default seed 0 is ELK’s seed 1 (ELK’s own default, the drawings made before the seed was passed on),
+and seed n is n + 1. ELK’s force, layered and stress layouts use the seed (before, all three were seed-independent
+only because every run had ELK’s seed 1); mrtree ignores it.</p></li>
+</ul>
+</section>
+</section>
+<section id="metrics">
+<h2>Metrics<a class="headerlink" href="#metrics" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">layout-benchmark</span> <span class="pre">score</span> <span class="pre">OUT</span></code> computes the metrics from the saved drawings into <code class="docutils literal notranslate"><span class="pre">OUT/results.csv</span></code> (<code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--metrics</span></code>
+does the same during a run) and writes the report with them. Each drawing is scored in its own process with a
+timeout (<code class="docutils literal notranslate"><span class="pre">--timeout</span></code>, 600 s), several at once with <code class="docutils literal notranslate"><span class="pre">--jobs</span> <span class="pre">N</span></code>; a drawing whose metrics fail or time out has no
+metrics and the reason in the <code class="docutils literal notranslate"><span class="pre">metrics_error</span></code> column.</p>
+<p>Every metric is taken on <strong>the drawing as shown</strong>, in the tool’s own coordinates: a clone is a node with its own edges,
+nodes a tool leaves out are absent, and routed edges count as the polylines drawn (a piece several edges share counts
+once). No metric depends on our common drawing scale: the general ones don’t change under a uniform scale, and overlaps
+use each tool’s own node sizes. The general graph-drawing metrics come from
+<a class="reference external" href="https://github.com/livus/gdMetriX">gdMetriX</a>. The pathway-map metrics follow the layout rules of BioHackathon 2026
+project 22, as raw values (no thresholds or scores), as its two implementations define them: the browser <a class="reference external" href="https://github.com/elixir2026-project22/frontend-tool-pathway-scorer">pathway layout
+scorer</a> (<code class="docutils literal notranslate"><span class="pre">core.js</span></code>) and
+automatic_layout_following_our_rules’s <code class="docutils literal notranslate"><span class="pre">svg_layout_metrics.py</span></code>; where they differ, we take the definition that measures
+the layout itself (not the file format, not what else a tool draws, not a computing limit), else the scorer’s.
+“Reproducible” is the reproducibility check; “labels at fixed positions” doesn’t apply (our renderer places the labels).
+Next to the rules, a few checks of our own (whole model drawn, compartments, placement by edge direction). The
+comparison with the reference is this package’s. The report says which is which (the top row of each score table’s
+header), and the summary page lists every metric with its source and how it is calculated.</p>
+<p>The <strong>score</strong> (first in the pathway-maps columns) is the scorer’s combined score, applied to these rule values
+(<code class="docutils literal notranslate"><span class="pre">scorer.py</span></code>, the thresholds and weights of <code class="docutils literal notranslate"><span class="pre">core.js</span></code> at c1f2ef7, its own choices; checked equal to <code class="docutils literal notranslate"><span class="pre">core.js</span></code> on every
+drawing of the full run): each rule 0–100, linear between the scorer’s pass and fail values (a band for aspect ratio
+and density), and the score the weighted mean over the rules that apply (hard rules 2, soft 1; a rule without a value
+doesn’t apply, “labels at fixed positions” never). Next to it, the hard rules passed. In the summary: the median score
+over the models a layout drew (failed runs left out: see “laid out”) and the median share of hard rules passed. The
+raw values and the median ranks stay.</p>
+<p>An overview of the columns (better: lower or higher; the rest are not ranked). What each one measures, its source
+and how it is calculated are on the report’s summary page
+(<a class="reference external" href="https://elixir2026-project22.github.io/layout-benchmark/all/summary.html">https://elixir2026-project22.github.io/layout-benchmark/all/summary.html</a>), from <code class="docutils literal notranslate"><span class="pre">metrics.METRICS</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>What it checks</p></th>
+<th class="head"><p>Source</p></th>
+<th class="head"><p>Columns (better)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Avoid crossings</p></td>
+<td><p>gdMetriX</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">crossings</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">crossing_density</span></code> (higher), <code class="docutils literal notranslate"><span class="pre">crossing_angular_resolution</span></code> (higher)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Even lines and angles</p></td>
+<td><p>gdMetriX</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">edge_length_deviation</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">angular_resolution</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">edge_orthogonality</span></code> (higher)</p></td>
+</tr>
+<tr class="row-even"><td><p>Shape</p></td>
+<td><p>gdMetriX</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">aspect_ratio</span></code>, <code class="docutils literal notranslate"><span class="pre">homogeneity</span></code>, <code class="docutils literal notranslate"><span class="pre">coherence_to_average_flow</span></code>, <code class="docutils literal notranslate"><span class="pre">visual_symmetry</span></code> (up to 300 nodes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pathway maps: project 22’s hard rules</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rules.py</span></code> (<code class="docutils literal notranslate"><span class="pre">participant_consistency</span></code>: ours)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rule_cycles</span></code>, <code class="docutils literal notranslate"><span class="pre">rule_cycles_closed</span></code> (higher), <code class="docutils literal notranslate"><span class="pre">rule_cofactor_hubs</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">rule_crossings_per_line</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">rule_lines_through_nodes</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">rule_opposite_share</span></code> (higher), <code class="docutils literal notranslate"><span class="pre">rule_modifiers_beside</span></code> (higher), <code class="docutils literal notranslate"><span class="pre">participant_consistency</span></code> (higher), <code class="docutils literal notranslate"><span class="pre">rule_aspect</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Pathway maps: project 22’s soft rules</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rules.py</span></code> (overlaps: ours)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rule_longest_over_median</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">rule_bends_per_line</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">rule_density</span></code>, <code class="docutils literal notranslate"><span class="pre">overlapping_pairs</span></code> and <code class="docutils literal notranslate"><span class="pre">overlap_area_share</span></code> (lower; with the tool’s own node sizes, empty where it has none)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pathway maps, ours: the whole model drawn</p></td>
+<td><p>this package</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">species_drawn</span></code>, <code class="docutils literal notranslate"><span class="pre">reactions_drawn</span></code> (higher), <code class="docutils literal notranslate"><span class="pre">drawn_per_node</span></code> (clones)</p></td>
+</tr>
+<tr class="row-even"><td><p>Pathway maps, ours: compartments</p></td>
+<td><p>this package</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">species_outside_compartment</span></code>, <code class="docutils literal notranslate"><span class="pre">compartments_overlapping</span></code> (lower), where the tool draws compartment boxes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Close to the reference</p></td>
+<td><p>this package</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">procrustes</span></code> (lower), <code class="docutils literal notranslate"><span class="pre">distance_correlation</span></code> (higher), <code class="docutils literal notranslate"><span class="pre">knn_preservation</span></code> (higher), <code class="docutils literal notranslate"><span class="pre">reference_kept</span></code> (the share of the reference drawn as it is there, within 1% of its diagonal; not ranked)</p></td>
+</tr>
+<tr class="row-even"><td><p>Reproducibility (a hard rule of project 22)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">layout-benchmark</span> <span class="pre">reproducibility</span></code> (its own table)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">verdict</span></code>, <code class="docutils literal notranslate"><span class="pre">max_shift</span></code>, <code class="docutils literal notranslate"><span class="pre">median_shift</span></code> (lower)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Build on a previous layout</p></td>
+<td></td>
+<td><p>planned: how far nodes move when a few reactions are removed</p></td>
+</tr>
+<tr class="row-even"><td><p>Scale</p></td>
+<td></td>
+<td><p>runtime and timeouts are in <code class="docutils literal notranslate"><span class="pre">results.csv</span></code>; not scored yet</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reproducibility</strong> has its own table, <code class="docutils literal notranslate"><span class="pre">OUT/reproducibility.csv</span></code>, which the report of OUT shows (a verdict per model
+and layout; per layout in the summary, the models reproduced / compared, a mirrored drawing not counted as
+reproduced). The same model and seed are laid out twice, each run in its own process (with <code class="docutils literal notranslate"><span class="pre">--against</span> <span class="pre">OUT</span></code>, the
+first run is the drawing a benchmark run saved), and the drawn nodes compared in the tool’s own coordinates:
+<code class="docutils literal notranslate"><span class="pre">verdict</span></code> exact (the same coordinates), congruent (the same drawing moved, scaled, turned or mirrored: Procrustes
+disparity below 1e-6; <code class="docutils literal notranslate"><span class="pre">mirrored</span></code> says whether a cycle comes back the other way round) or differs; <code class="docutils literal notranslate"><span class="pre">max_shift</span></code> and
+<code class="docutils literal notranslate"><span class="pre">median_shift</span></code> as a share of the drawing’s diagonal. With <code class="docutils literal notranslate"><span class="pre">--seeds</span> <span class="pre">0,1,2,...</span></code>, each layout runs once per seed and
+each drawing is compared in the same way with the first seed’s (<code class="docutils literal notranslate"><span class="pre">base_seed</span></code>): one row per model, layout and later
+seed, in a table of its own that the report does not read, saying how much a drawing depends on its seed (a layout
+that ignores the seed comes out exact).</p>
+<p>Left out for now: stress (a sum over node pairs, not comparable between models) and area per node (it would
+depend on our drawing scale).</p>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h2>
+<p>In the output folder (<code class="docutils literal notranslate"><span class="pre">-o</span> <span class="pre">OUT</span></code>), for each model and layout:</p>
+<ul class="simple">
+<li><p><cite>OUT/&lt;model&gt;/&lt;layout&gt;.svg</cite>: the picture, drawn the same way for every layout: SBGN shapes and arcs, fixed node
+sizes per SBGN class, species coloured by compartment. The tool’s positions are scaled uniformly (no shape
+changes), so that nearest neighbours are 1.5 species widths apart;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OUT/&lt;model&gt;/&lt;layout&gt;.json</span></code>: the drawing in the tool’s own coordinates (every drawn node, clones included, with
+its own size where the tool has one; every edge with its arc class and route; compartment boxes);</p></li>
+<li><p>a row in <code class="docutils literal notranslate"><span class="pre">OUT/results.csv</span></code>: the model, layout, time, error, notes (nodes not placed, clones), the version of the
+layout’s tool and packages (<code class="docutils literal notranslate"><span class="pre">tool_version</span></code>: a tool’s git tag or commit, e.g. <code class="docutils literal notranslate"><span class="pre">sbml2map</span> <span class="pre">ca3873a</span></code>; package
+versions, e.g. <code class="docutils literal notranslate"><span class="pre">cytoscape</span> <span class="pre">3.33.1,</span> <span class="pre">cytoscape-fcose</span> <span class="pre">2.2.0</span></code>), the model’s set, source, reference, credit and
+licence, and every metric.</p></li>
+</ul>
+<p>Each picture’s caption names the versions it was made with, and the summary lists them per layout (several where
+models were laid out at different times). <code class="docutils literal notranslate"><span class="pre">OUT/index.html</span></code> shows per model the reference and then every layout side by side, with a table of scores under
+them (sortable; the best value per metric in bold; failures marked with their reason). <code class="docutils literal notranslate"><span class="pre">OUT/summary.html</span></code> gives
+per layout and metric the median rank over the models (all, or one set: 1 = the best of that model’s layouts; ties
+share the mean rank), with the number of models ranked, the models laid out and the median time, and the table of
+the metrics.</p>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
+<p>Partial runs and redrawing:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>layouts<span class="w">                                   </span><span class="c1"># the layout algorithms</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>run<span class="w"> </span>benchmark.yaml<span class="w"> </span>-o<span class="w"> </span>results/all<span class="w"> </span>--append<span class="w"> </span>--only<span class="w"> </span>F001-glycolysis<span class="w">   </span><span class="c1"># some models</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>run<span class="w"> </span>benchmark.yaml<span class="w"> </span>-o<span class="w"> </span>results/all<span class="w"> </span>--append<span class="w"> </span>--layouts<span class="w"> </span>sbml2map<span class="w">       </span><span class="c1"># one layout again</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>score<span class="w"> </span>results/all<span class="w"> </span>--manifest<span class="w"> </span>benchmark.yaml<span class="w"> </span>--layouts<span class="w"> </span>sbml2map<span class="w">     </span><span class="c1"># ... and its scores</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>render<span class="w"> </span>results/all<span class="w"> </span>--manifest<span class="w"> </span>benchmark.yaml<span class="w">   </span><span class="c1"># redraw pictures and report from the JSON</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>report<span class="w"> </span>results/all<span class="w">                            </span><span class="c1"># the report only, from results.csv</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>versions<span class="w"> </span>results/all<span class="w">                          </span><span class="c1"># record tool versions on rows without them</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>run<span class="w"> </span>path/to/model.xml<span class="w"> </span>-o<span class="w"> </span>results/run1<span class="w">         </span><span class="c1"># any SBML files</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>reproducibility<span class="w"> </span>benchmark.yaml<span class="w"> </span>-o<span class="w"> </span>reproducibility.csv<span class="w">   </span><span class="c1"># each layout twice with one seed: the same drawing?</span>
+<span class="c1"># after a full run: its saved drawings are the first runs, so each layout runs only once more (same seed as the run)</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>reproducibility<span class="w"> </span>benchmark.yaml<span class="w"> </span>--against<span class="w"> </span>results/all<span class="w"> </span>-o<span class="w"> </span>results/all/reproducibility.csv
+<span class="c1"># across seeds: each layout once per seed, compared with the first seed's drawing (its own table)</span>
+uv<span class="w"> </span>run<span class="w"> </span>layout-benchmark<span class="w"> </span>reproducibility<span class="w"> </span>benchmark.yaml<span class="w"> </span>--seeds<span class="w"> </span><span class="m">0</span>,1,2,3,4<span class="w"> </span>-o<span class="w"> </span>seeds.csv
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--append</span></code> keeps the other models’ rows in <code class="docutils literal notranslate"><span class="pre">results.csv</span></code>; with <code class="docutils literal notranslate"><span class="pre">--layouts</span></code>, only those layouts’ rows are replaced
+and the references (with their scores) are kept (add <code class="docutils literal notranslate"><span class="pre">reference</span></code> to the layouts to redo them). <code class="docutils literal notranslate"><span class="pre">score</span></code> never
+touches the drawings: it only fills the metric columns and rewrites the report. One command at a time per output
+folder: a second <code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">score</span></code>, <code class="docutils literal notranslate"><span class="pre">render</span></code>, <code class="docutils literal notranslate"><span class="pre">report</span></code> or <code class="docutils literal notranslate"><span class="pre">publish</span></code> on the same folder stops at once (<code class="docutils literal notranslate"><span class="pre">OUT/.lock</span></code>), as
+each rewrites <code class="docutils literal notranslate"><span class="pre">results.csv</span></code> whole.</p>
+<p><code class="docutils literal notranslate"><span class="pre">benchmark.yaml</span></code> is the benchmark manifest: the sets of models, in the report’s order, and per model where it
+comes from (a URL, a GitHub glob such as <code class="docutils literal notranslate"><span class="pre">https://github.com/&lt;owner&gt;/&lt;repo&gt;/blob/main/brenda_*.xml</span></code>, or a local
+file), its reference layout (an SBGN-ML map or an Escher map, as a URL or a pattern next to the model such as
+<code class="docutils literal notranslate"><span class="pre">&quot;{stem}.sbgn&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">layout</span></code> for the model’s own SBML Layout; <code class="docutils literal notranslate"><span class="pre">reference_kind:</span> <span class="pre">brenda-map</span></code> for BRENDA’s map),
+companion files, a page to link, credit, licence and description; sets of Escher maps without SBML
+(<code class="docutils literal notranslate"><span class="pre">convert:</span> <span class="pre">escher</span></code>) become models with the map as reference. The format is described in
+<code class="docutils literal notranslate"><span class="pre">src/layout_benchmark/manifest.py</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">fetch</span></code> downloads every model into <code class="docutils literal notranslate"><span class="pre">data/&lt;set&gt;/&lt;model&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">--data</span></code> for another folder) and writes
+<code class="docutils literal notranslate"><span class="pre">data/manifest.lock.json</span></code>: the commit of each GitHub ref, the files each glob matched and the URL each cached file
+came from, so the files and the report’s links are pinned to that commit, and the other commands need no network.
+When a model’s source changes in the manifest, <code class="docutils literal notranslate"><span class="pre">fetch</span></code> downloads it again; until then <code class="docutils literal notranslate"><span class="pre">run</span></code> refuses it. <code class="docutils literal notranslate"><span class="pre">fetch</span> <span class="pre">--refresh</span></code> updates
+everything. data_shared is private: fetching from it needs a GitHub token (<code class="docutils literal notranslate"><span class="pre">GITHUB_TOKEN</span></code>, or the GitHub CLI’s,
+<code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">auth</span> <span class="pre">login</span></code>). The gallery’s entries are written by <code class="docutils literal notranslate"><span class="pre">scripts/gallery_manifest.py</span></code> (run it again when the
+gallery changes). Models given as plain files are grouped by their folder, with a <code class="docutils literal notranslate"><span class="pre">&lt;model&gt;.sbgn</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&lt;model&gt;.escher.json</span></code> next to a model as its reference.</p>
+<p>The layouts run locally; the published report is only the result, on the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch:
+<a class="reference external" href="https://elixir2026-project22.github.io/layout-benchmark/">https://elixir2026-project22.github.io/layout-benchmark/</a>. The API docs are built from <code class="docutils literal notranslate"><span class="pre">doc/</span></code> on every push to
+<code class="docutils literal notranslate"><span class="pre">main</span></code> and published next to it: <a class="reference external" href="https://elixir2026-project22.github.io/layout-benchmark/api/">https://elixir2026-project22.github.io/layout-benchmark/api/</a>.</p>
+</section>
+<section id="adding-a-layout-a-model-or-a-metric">
+<h2>Adding a layout, a model or a metric<a class="headerlink" href="#adding-a-layout-a-model-or-a-metric" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>A layout</strong>: a function <code class="docutils literal notranslate"><span class="pre">(pathway,</span> <span class="pre">seed)</span> <span class="pre">-&gt;</span> <span class="pre">positions</span> <span class="pre">or</span> <span class="pre">Drawing</span></code> (in <code class="docutils literal notranslate"><span class="pre">layouts.py</span></code>, or in <code class="docutils literal notranslate"><span class="pre">external.py</span></code> for a
+tool with its own environment under <code class="docutils literal notranslate"><span class="pre">.tools/</span></code>) and one <code class="docutils literal notranslate"><span class="pre">LayoutSpec</span></code> in <code class="docutils literal notranslate"><span class="pre">REGISTRY</span></code> (<code class="docutils literal notranslate"><span class="pre">layouts.py</span></code>): name, group,
+documentation link, where its node sizes come from, the tool folder it needs. Then
+<code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">...</span> <span class="pre">--append</span> <span class="pre">--layouts</span> <span class="pre">&lt;name&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">score</span> <span class="pre">...</span> <span class="pre">--layouts</span> <span class="pre">&lt;name&gt;</span></code>.</p></li>
+<li><p><strong>A model</strong>: an entry in <code class="docutils literal notranslate"><span class="pre">benchmark.yaml</span></code> with its source, reference, credit and licence; then <code class="docutils literal notranslate"><span class="pre">fetch</span></code>,
+<code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">...</span> <span class="pre">--append</span> <span class="pre">--only</span> <span class="pre">&lt;name&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">score</span> <span class="pre">...</span> <span class="pre">--only</span> <span class="pre">&lt;name&gt;</span></code>.</p></li>
+<li><p><strong>A metric</strong>: a function in <code class="docutils literal notranslate"><span class="pre">metrics.py</span></code> on the drawing as shown, called from <code class="docutils literal notranslate"><span class="pre">all_metrics</span></code>, and a <code class="docutils literal notranslate"><span class="pre">Metric</span></code> in
+<code class="docutils literal notranslate"><span class="pre">METRICS</span></code> (column, label, group, direction, what it measures, source, how it is calculated): the report’s tables
+and summary take their columns from it. Then <code class="docutils literal notranslate"><span class="pre">score</span></code> on everything.</p></li>
+</ul>
+<p>Step by step: <span class="raw-html-md"><a href="CONTRIBUTING.md"><code class="docutils literal"><span class="pre">CONTRIBUTING.md</span></code></a></span>.</p>
+</section>
+<section id="id5">
+<h2>Licence<a class="headerlink" href="#id5" title="Link to this heading"></a></h2>
+<p>MIT (code). The input data keep their own licences, credited per model in the report: the metabolismregulation
+gallery maps and BRENDA’s pathway map are CC BY 4.0 (<a class="reference external" href="https://metabolismregulation.github.io/about/">https://metabolismregulation.github.io/about/</a>,
+<a class="reference external" href="https://www.brenda-enzymes.org/copy.php">https://www.brenda-enzymes.org/copy.php</a>); the Stress Knowledge Map data are CC BY-NC 4.0; the IMD maps are Jadzia
+Murphy’s, for the VMH, shown with permission and not for reuse; Reactome’s data are CC0 and its pathway diagrams CC BY
+4.0 (<a class="reference external" href="https://reactome.org/license">https://reactome.org/license</a>; the diagram is the reference, redrawn by this benchmark); BiGG Models (e_coli_core, iML1515) are © 2019 The
+Regents of the University of California, free for educational, research and non-profit use
+(<a class="reference external" href="https://bigg.ucsd.edu/">https://bigg.ucsd.edu/</a>); iCH360 is MIT; the <em>Mycoplasma</em> model (The SEED, 2013) states no licence. gdMetriX, used for the general metrics, is GPL-3.0: it is imported, not included; a bundle that
+includes it must follow the GPL. The JavaScript layout libraries (cytoscape.js and its extensions, graphology,
+Reagraph) are installed from npm with their own licences: MIT, Reagraph Apache-2.0, ELK (elkjs) EPL-2.0 and KLay
+(klayjs) EPL-1.0.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="layout-benchmark" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="api.html" class="btn btn-neutral float-right" title="API" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Carissa Bleker.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
