@@ -11,7 +11,7 @@ import json
 import random
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -44,8 +44,8 @@ g = json.load(sys.stdin)
 a = pygraphviz.AGraph(directed=True, strict=False)
 a.graph_attr.update(g["graph"])
 a.node_attr.update(g["node"])
-for name, width, height in g["nodes"]:
-    a.add_node(name, width=width, height=height)
+for name, width, height, *pos in g["nodes"]:
+    a.add_node(name, width=width, height=height, **({"pos": pos[0]} if pos else {}))
 for u, v in g["edges"]:
     a.add_edge(u, v)
 a.layout(prog=g["prog"])
@@ -68,19 +68,39 @@ def _graphviz_positions(graph: dict) -> dict[str, str]:
     return json.loads(out.stdout)
 
 
+def _graphviz_graph(
+    prog: str, pathway: Pathway, seed: int, previous: Positions | None = None, pinned: Collection[str] = ()
+) -> tuple[dict, dict[str, str]]:
+    """``_GRAPHVIZ_LAYOUT``'s input for a pathway, and the Graphviz id of each node. ``previous`` (issue #18): start
+    positions in points (Graphviz's output unit), given as ``pos`` with ``inputscale=72`` (Graphviz reads input
+    positions in inches otherwise); the nodes in ``pinned`` as ``"x,y!"``: they don't move."""
+    # stable ids for Graphviz (SBML ids can clash with its keywords)
+    ids = {n: f"n{i}" for i, n in enumerate(pathway.graph)}
+    nodes = []
+    for n, d in pathway.graph.nodes(data=True):
+        node = [ids[n], d["width"] / 72, d["height"] / 72]
+        if previous and n in previous:
+            node.append(f"{previous[n][0]},{previous[n][1]}{'!' if n in pinned else ''}")
+        nodes.append(node)
+    graph = {
+        "prog": prog,
+        # overlap removal: "scale" (the default, prism, needs Graphviz built with GTS, which distributions often
+        # lack)
+        "graph": {"start": str(seed), "overlap": "scale" if prog != "dot" else "true", "splines": "false"},
+        "node": {"shape": "box", "fixedsize": "true", "label": ""},
+        "nodes": nodes,
+        "edges": [[ids[u], ids[v]] for u, v in pathway.graph.edges()],
+    }
+    if previous:
+        graph["graph"]["inputscale"] = "72"
+    return graph, ids
+
+
 def _graphviz(prog: str) -> Callable[[Pathway, int], Positions]:
-    def run(pathway: Pathway, seed: int) -> Positions:
-        # stable ids for Graphviz (SBML ids can clash with its keywords)
-        ids = {n: f"n{i}" for i, n in enumerate(pathway.graph)}
-        graph = {
-            "prog": prog,
-            # overlap removal: "scale" (the default, prism, needs Graphviz built with GTS, which distributions often
-            # lack)
-            "graph": {"start": str(seed), "overlap": "scale" if prog != "dot" else "true", "splines": "false"},
-            "node": {"shape": "box", "fixedsize": "true", "label": ""},
-            "nodes": [[ids[n], d["width"] / 72, d["height"] / 72] for n, d in pathway.graph.nodes(data=True)],
-            "edges": [[ids[u], ids[v]] for u, v in pathway.graph.edges()],
-        }
+    def run(
+        pathway: Pathway, seed: int, *, previous: Positions | None = None, pinned: Collection[str] = ()
+    ) -> Positions:
+        graph, ids = _graphviz_graph(prog, pathway, seed, previous, set(pinned))
         positions = _graphviz_positions(graph)
         back = {i: n for n, i in ids.items()}
         return {back[node]: tuple(map(float, pos.split(",")[:2])) for node, pos in positions.items()}
@@ -112,9 +132,15 @@ def _igraph(method: str, **kwargs) -> Callable[[Pathway, int], Positions]:
 
 
 def _networkx(name: str) -> Callable[[Pathway, int], Positions]:
-    def run(pathway: Pathway, seed: int) -> Positions:
+    def run(
+        pathway: Pathway, seed: int, *, previous: Positions | None = None, pinned: Collection[str] = ()
+    ) -> Positions:
+        """``previous`` (spring only): start positions; the nodes in ``pinned`` stay where they are (issue #18)."""
         g = pathway.undirected()
-        if name == "spring":
+        if name == "spring" and previous:
+            fixed = [n for n in previous if n in g and n in set(pinned)] or None
+            pos = nx.spring_layout(g, pos={n: xy for n, xy in previous.items() if n in g}, fixed=fixed, seed=seed)
+        elif name == "spring":
             pos = nx.spring_layout(g, seed=seed)
         elif name == "kamada_kawai":
             # per connected component, then side by side (KK needs a connected graph)
@@ -146,7 +172,11 @@ def _cytoscape(algorithm: str, compound: bool = False, reactions: bool = True) -
     their reactants and products; transports stay between the compartments). The compound algorithms expect every
     node in a compartment: left outside, reactions stretch their edges across the picture."""
 
-    def run(pathway: Pathway, seed: int) -> Positions:
+    def run(
+        pathway: Pathway, seed: int, *, previous: Positions | None = None, pinned: Collection[str] = ()
+    ) -> Positions:
+        """``previous`` (issue #18): start positions (``randomize: false``); the nodes in ``pinned`` (fCoSE) are held
+        by its ``fixedNodeConstraint``. Sent y-down, cytoscape.js's convention."""
         if not (JS_DIR / "node_modules").exists():
             raise RuntimeError(f"cytoscape.js layouts need: cd {JS_DIR} && npm ci")
         g = pathway.graph
@@ -168,6 +198,10 @@ def _cytoscape(algorithm: str, compound: bool = False, reactions: bool = True) -
             ],
             "edges": [{"source": u, "target": v} for u, v in g.edges() if u != v],
         }
+        if previous:
+            payload["positions"] = {n: [x, -y] for n, (x, y) in previous.items() if n in g}
+            if fixed := sorted(set(pinned) & set(payload["positions"])):
+                payload["fixed"] = fixed
         result = subprocess.run(
             ["node", str(JS_DIR / "layout.mjs")], input=json.dumps(payload), capture_output=True, text=True, check=False
         )

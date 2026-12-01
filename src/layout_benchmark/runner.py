@@ -23,10 +23,10 @@ from .versions import tool_version
 REFERENCE = "reference"
 
 
-def _layout_worker(name, pathway, seed, queue):
+def _worker(target, args, queue):
     os.setsid()  # its own process group: a timeout kills the tools it started too
     try:
-        queue.put(("ok", layout(name, pathway, seed)))
+        queue.put(("ok", target(*args)))
     except Exception as ex:  # noqa: BLE001 -- any failure is the run's result, reported as its error (last line)
         queue.put(("error", _error_text(ex)))
 
@@ -92,11 +92,16 @@ def run_layout(name, pathway, seed=0, timeout=300.0):
     """A layout in its own process, with a timeout. Returns (positions or None, seconds, error or None).
 
     The process matters for reproducibility too, not only for the timeout: a Graphviz engine's first layout in a
-    process can differ from later ones (sfdp, issue #4). On a timeout, the worker's whole process group is killed,
-    with the external tools it started."""
+    process can differ from later ones (sfdp, issue #4)."""
+    return run_in_process(layout, (name, pathway, seed), timeout)
+
+
+def run_in_process(target, args, timeout=300.0):
+    """``target(*args)`` in its own process (forked), with a timeout. Returns (its value or None, seconds, error or
+    None). On a timeout, the worker's whole process group is killed, with the external tools it started."""
     ctx = mp.get_context("fork")
     queue = ctx.Queue()
-    proc = ctx.Process(target=_layout_worker, args=(name, pathway, seed, queue))
+    proc = ctx.Process(target=_worker, args=(target, args, queue))
     start = time.perf_counter()
     deadline = time.monotonic() + timeout
     proc.start()

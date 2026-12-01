@@ -65,6 +65,17 @@ if (options.name === "elk") {
   options = { ...options, elk: { ...options.elk, "elk.randomSeed": seed >= 0 ? seed + 1 : seed } };
 }
 
+// Building on a previous drawing (issue #18): start positions (no randomising) and, for fCoSE, nodes held in place.
+if (input.positions) {
+  options = { ...options, randomize: false };
+  if (input.fixed && options.name === "fcose") {
+    options.fixedNodeConstraint = input.fixed.map((id) => ({
+      nodeId: id,
+      position: { x: input.positions[id][0], y: input.positions[id][1] },
+    }));
+  }
+}
+
 const elements = [];
 if (input.compound) {
   for (const p of input.parents) elements.push({ group: "nodes", data: { id: `__parent__${p}` } });
@@ -72,7 +83,8 @@ if (input.compound) {
 for (const n of input.nodes) {
   const data = { id: n.id, width: n.width, height: n.height };
   if (input.compound && n.parent) data.parent = `__parent__${n.parent}`;
-  elements.push({ group: "nodes", data });
+  const start = input.positions?.[n.id];
+  elements.push({ group: "nodes", data, ...(start ? { position: { x: start[0], y: start[1] } } : {}) });
 }
 input.edges.forEach((e, i) => elements.push({ group: "edges", data: { id: `e${i}`, source: e.source, target: e.target } }));
 

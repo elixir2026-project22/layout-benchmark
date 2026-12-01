@@ -61,5 +61,8 @@ Running and the report
 .. automodule:: layout_benchmark.report
    :members:
 
+.. automodule:: layout_benchmark.report_extend
+   :members:
+
 .. automodule:: layout_benchmark.versions
    :members:

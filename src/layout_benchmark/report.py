@@ -12,6 +12,9 @@ from pathlib import Path
 
 from .layouts import GROUP, LINKS, expected_rank
 from .metrics import METRICS, SOURCES, Metric
+from .report_extend import model_table as extend_table
+from .report_extend import read_extend
+from .report_extend import summary_table as extend_summary
 from .scorer import RULES as SCORER_RULES
 from .scorer import SCORER, SCORER_COMMIT, THRESHOLDS, WEIGHTS
 from .scorer import evaluate as scorer_evaluate
@@ -459,9 +462,10 @@ def _metrics_table() -> str:
     )
 
 
-def write_summary(out: Path, rows: list[dict], sets: dict[str, list[str]]) -> Path:
+def write_summary(out: Path, rows: list[dict], sets: dict[str, list[str]], extend: list[dict] | None = None) -> Path:
     """Write ``out/summary.html``: per layout, its median rank per metric over the models (all, or one set's), how
-    many models it laid out, its failures and median time, and the median of the pathway layout scorer's score."""
+    many models it laid out, its failures and median time, and the median of the pathway layout scorer's score.
+    ``extend``: the extension check's rows (``read_extend``), summarised where there are any."""
     ranked = ranks(rows)
     repro = read_reproducibility(out)
     columns = [m for m in METRICS if m.better]
@@ -594,6 +598,7 @@ def write_summary(out: Path, rows: list[dict], sets: dict[str, list[str]]) -> Pa
         f"<p class=meta>Models: <select id=set>{options}</select></p>",
         _legend(),
         *tables,
+        extend_summary(extend or []),
         _metrics_table(),
         "</main>",
         (
@@ -684,6 +689,7 @@ def write_report(out: Path, rows: list[dict], local: bool = True) -> Path:
     ]
     models = list(dict.fromkeys(r["model"] for r in rows))
     repro = read_reproducibility(out)
+    extend = read_extend(out)
     has_ref = {m: any(r["layout"] == REFERENCE for r in rows if r["model"] == m) for m in models}
     first_row = {}
     for r in rows:
@@ -730,17 +736,18 @@ def write_report(out: Path, rows: list[dict], local: bool = True) -> Path:
         if set_name in descriptions:
             parts.append(f"<p class=meta>{escape(descriptions[set_name])}</p>")
         for model in ms:
-            _model_section(parts, model, rows, out, local, repro)
+            _model_section(parts, model, rows, out, local, repro, extend)
     parts.append("</main>")
     parts.append(SORT_SCRIPT)
-    write_summary(out, rows, by_set)
+    write_summary(out, rows, by_set, extend)
     path = out / "index.html"
     path.write_text("\n".join(parts))
     return path
 
 
-def _model_section(parts: list, model: str, rows: list[dict], out: Path, local: bool, repro: dict):
-    """One model: header with its sizes and source links, the reference (or a placeholder), the layouts."""
+def _model_section(parts: list, model: str, rows: list[dict], out: Path, local: bool, repro: dict, extend: list[dict]):
+    """One model: header with its sizes and source links, the reference (or a placeholder), the layouts, their
+    scores and, where it was run, the extension check."""
     mr = [r for r in rows if r["model"] == model]
     links = model_links(mr[0], local)
     credit, licence = mr[0].get("credit"), mr[0].get("licence")
@@ -788,6 +795,7 @@ def _model_section(parts: list, model: str, rows: list[dict], out: Path, local: 
         )
     parts.append("</div></div>")
     parts.append(_scores_table(model, mr, repro))
+    parts.append(extend_table(model, extend))
     parts.append("</section>")
 
 
