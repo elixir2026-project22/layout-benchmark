@@ -419,9 +419,6 @@ def reproducibility(models, layouts, out, seed, timeout, only, data, against, se
     drawing depends on its seed, one row per model, layout and seed after the first."""
     import csv
 
-    from .datasets import stale
-    from .layouts import LAYOUTS
-    from .manifest import load, model_names
     from .reproducibility import COLUMNS, SEED_COLUMNS, across_seeds, check
 
     seed_list = None
@@ -436,6 +433,37 @@ def reproducibility(models, layouts, out, seed, timeout, only, data, against, se
             raise click.UsageError(
                 "--seeds and --against can't be combined: --against compares with a saved run of one seed"
             )
+
+    layout_names, items, names = _layouts_and_models(models, layouts, only, data)
+
+    counts: dict[str, dict[str, int]] = {}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=SEED_COLUMNS if seed_list else COLUMNS)
+        writer.writeheader()
+        rows = (
+            across_seeds(items, layout_names, seed_list, timeout, names=names)
+            if seed_list
+            else check(items, layout_names, seed, timeout, names=names, against=against)
+        )
+        for row in rows:
+            writer.writerow(row)
+            f.flush()  # a stopped run keeps the rows that finished
+            per_layout = counts.setdefault(row["layout"], {})
+            per_layout[row["verdict"]] = per_layout.get(row["verdict"], 0) + 1
+    for name in layout_names:
+        verdicts = ", ".join(f"{v} {n}" for v, n in sorted(counts.get(name, {}).items()))
+        click.echo(f"{name}\t{verdicts}")
+    click.echo(f"reproducibility: {out}")
+
+
+def _layouts_and_models(models, layouts, only, data):
+    """The layout names (checked) and the models of a command that takes MODELS as `run` does (a manifest, with
+    `--only` and a cache that must be fresh, or SBML files): (layout names, models, the models' names as `run` names
+    them)."""
+    from .datasets import stale
+    from .layouts import LAYOUTS
+    from .manifest import load, model_names
 
     layout_names = [x.strip() for x in layouts.split(",")] if layouts else list(LAYOUTS)
     if unknown := [n for n in layout_names if n not in LAYOUTS]:
@@ -458,26 +486,75 @@ def reproducibility(models, layouts, out, seed, timeout, only, data, against, se
     else:
         items = list(models)
         names = model_names(items)
+    return layout_names, items, names
 
-    counts: dict[str, dict[str, int]] = {}
+
+@main.command()
+@click.argument("models", nargs=-1, required=True, type=click.Path(exists=True, path_type=Path))
+@click.option("--layouts", "-l", default=None, help="Comma-separated layout names (default: all).")
+@click.option(
+    "--out",
+    "-o",
+    default="extend.csv",
+    show_default=True,
+    type=click.Path(dir_okay=False, path_type=Path),
+    help="The table to write.",
+)
+@click.option("--seed", default=0, show_default=True, help="Random seed: the reactions removed and the layouts.")
+@click.option("--timeout", default=300.0, show_default=True, help="Seconds per layout run.")
+@click.option("--only", default=None, help="With a manifest: only these models (comma-separated names).")
+@click.option(
+    "--data",
+    default="data",
+    show_default=True,
+    type=click.Path(file_okay=False, path_type=Path),
+    help="The manifest's cache of downloaded models (see `fetch`).",
+)
+@click.option(
+    "--fraction",
+    default=0.2,
+    show_default=True,
+    type=click.FloatRange(0, 1, min_open=True, max_open=True),
+    help="The share of the reactions the reduced model leaves out.",
+)
+@click.option("--scenarios", default="tail,random", show_default=True, help="Comma-separated: tail, random.")
+@click.option(
+    "--modes",
+    default="relayout,native",
+    show_default=True,
+    help="Comma-separated: relayout, native, warm, pinned (warm and pinned only for the layouts that honour them).",
+)
+def extend(models, layouts, out, seed, timeout, only, data, fraction, scenarios, modes):
+    """Build on a previous layout: lay out each of MODELS (a manifest or SBML files, as for `run`) with some reactions
+    removed, extend the drawing to the full model, and measure how far the nodes both drawings have moved, in the
+    tool's own coordinates. `relayout`: the full model laid out again with the same seed (every layout); `native`:
+    the tool's own way to extend a map (small-pathway-layout's --previous). Writes one row per model, layout,
+    scenario and mode to OUT; it does not touch a results folder."""
+    import csv
+
+    from .extend import COLUMNS, MODES, SCENARIOS, check
+
+    scenario_list = _choices("--scenarios", scenarios, SCENARIOS)
+    mode_list = _choices("--modes", modes, MODES)
+    layout_names, items, names = _layouts_and_models(models, layouts, only, data)
     out.parent.mkdir(parents=True, exist_ok=True)
+    n = 0
     with out.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=SEED_COLUMNS if seed_list else COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()
-        rows = (
-            across_seeds(items, layout_names, seed_list, timeout, names=names)
-            if seed_list
-            else check(items, layout_names, seed, timeout, names=names, against=against)
-        )
-        for row in rows:
+        for row in check(items, layout_names, seed, timeout, names, fraction, scenario_list, mode_list):
             writer.writerow(row)
             f.flush()  # a stopped run keeps the rows that finished
-            per_layout = counts.setdefault(row["layout"], {})
-            per_layout[row["verdict"]] = per_layout.get(row["verdict"], 0) + 1
-    for name in layout_names:
-        verdicts = ", ".join(f"{v} {n}" for v, n in sorted(counts.get(name, {}).items()))
-        click.echo(f"{name}\t{verdicts}")
-    click.echo(f"reproducibility: {out}")
+            n += 1
+    click.echo(f"{n} rows: {out}")
+
+
+def _choices(option: str, value: str, allowed: tuple[str, ...]) -> tuple[str, ...]:
+    chosen = tuple(x.strip() for x in value.split(",") if x.strip())
+    bad = [x for x in chosen if x not in allowed]
+    if bad or not chosen:
+        raise click.UsageError(f"{option}: {', '.join(bad) or 'none given'}; one or more of {', '.join(allowed)}")
+    return chosen
 
 
 def _pathways(rows: list[dict]) -> dict:
