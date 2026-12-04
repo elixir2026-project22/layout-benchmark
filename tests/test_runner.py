@@ -90,6 +90,22 @@ def test_manifest_globs(pattern, matching, not_matching):
     assert not any(_match(p, pattern) for p in not_matching)
 
 
+def _raises(message):
+    raise ValueError(message)
+
+
+def test_run_in_process_returns_the_value_and_reports_errors():
+    """Issue #18: any callable runs in its own process with a timeout, as a layout does."""
+    from layout_benchmark.runner import run_in_process
+
+    value, seconds, error = run_in_process(lambda x: x + 1, (1,), 10)
+    assert (value, error) == (2, None) and seconds < 10
+    value, _, error = run_in_process(_raises, ("no",), 10)
+    assert value is None and error == "ValueError: no"
+    value, seconds, error = run_in_process(time.sleep, (30,), 1)
+    assert value is None and error == "timeout after 1 s" and seconds == 1
+
+
 def test_the_site_index_links_the_api_docs_and_does_not_list_them_as_a_run(tmp_path):
     """Issue #39: the API docs live in SITE/api/ (published by the docs workflow); the landing page links them and
     lists only the runs."""

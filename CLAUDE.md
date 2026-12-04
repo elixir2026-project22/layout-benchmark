@@ -46,6 +46,16 @@ with changes (layouts, options, output).
   run's saved drawings are the first runs (one more run each). Models are read as `run` reads them
   (`runner.model_pathway`: models with an SBGN reference get its SBGN classes and labels, which set node sizes). Two runs, not one
   drawing, so it is not in `metrics.METRICS`.
+- `extend.py`: building on a previous layout (#18): a reduced model (`reactions_to_remove`: `tail`, a connected piece
+  at one end, over reactions sharing a species in at most 4 reactions and not on the cofactor list,
+  `rules.is_cofactor`; `random`; `write_reduced`: the SBML without them, flux objectives and group members pointing
+  at them dropped, Layout package off, a companion `<stem>.json` copied for ecmapper), laid out, then extended
+  (`relayout`: the full model again, same seed; `native`: `NATIVE`, the `--previous` of small-pathway-layout and of
+  Open Meta Maps via `external.*_extended`), matched by model node (`matched_positions`: Escher drawn ids carry the map's node numbers, which an extended map
+  renumbers; clones keyed by their links), compared with `compare_extension` (the shifts are
+  `reproducibility.shifts`, shared with `compare_runs`; `kept_share` is `metrics.kept_in_place` without alignment).
+  The `extend` command writes its own table (`COLUMNS`); runs go through `runner.run_in_process`. Not in the report
+  yet; `warm`/`pinned` (agreed in #18) come next.
 - `datasets.py`: `fetch` (downloads a manifest's files, GitHub with a token for private repositories) and
   `escher_to_sbml` (models from Escher maps that come without one: the IMD maps).
 - `scripts/gallery_manifest.py`: writes the gallery's entries of `benchmark.yaml` (one-off, run when it changes).

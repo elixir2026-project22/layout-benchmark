@@ -156,7 +156,7 @@ are kept.
 - small-pathway-layout runs with its defaults: it refuses models of more than 150 reactions (an error row), and
   doesn't draw modifiers, protons, exchange reactions or biomass and other pseudo-reactions (it draws those as small
   drains, which aren't read). It merges species that share a name or annotation (`--no-name-match` would turn
-  the name part off), and ignores the seed (deterministic). Not used: its `--previous` (extend an existing map,
+  the name part off), and ignores the seed (deterministic). Not used outside `layout-benchmark extend` (its native mode): its `--previous` (extend an existing map,
   [#18](https://github.com/elixir2026-project22/layout-benchmark/issues/18)) and `--notation sbgn`.
 - automatic_layout_following_our_rules writes cofactors inside the reaction boxes instead of drawing them as nodes (our
   pictures don't show that text). It ignores the seed and is slow on large models in one drawing. It doesn't write a drawing that breaks its own rules; the benchmark runs it with
@@ -220,7 +220,7 @@ and how it is calculated are on the report's summary page
 | Pathway maps, ours: compartments | this package | `species_outside_compartment`, `compartments_overlapping` (lower), where the tool draws compartment boxes |
 | Close to the reference | this package | `procrustes` (lower), `distance_correlation` (higher), `knn_preservation` (higher), `reference_kept` (the share of the reference drawn as it is there, within 1% of its diagonal; not ranked) |
 | Reproducibility (a hard rule of project 22) | `layout-benchmark reproducibility` (its own table) | `verdict`, `max_shift`, `median_shift` (lower) |
-| Build on a previous layout | | planned: how far nodes move when a few reactions are removed |
+| Build on a previous layout | `layout-benchmark extend` (its own table, `extend.csv`; not in the report yet) | `max_shift`, `median_shift` (lower), `kept_share` (`metrics.kept_in_place`, within 1% of the diagonal; higher), `kept_share_aligned` (the same after one uniform scale and translation), `procrustes`, the extended drawing's `score` and `hard_passed` |
 | Scale | | runtime and timeouts are in `results.csv`; not scored yet |
 
 **Reproducibility** has its own table, `OUT/reproducibility.csv`, which the report of OUT shows (a verdict per model
@@ -275,6 +275,8 @@ uv run layout-benchmark reproducibility benchmark.yaml -o reproducibility.csv   
 uv run layout-benchmark reproducibility benchmark.yaml --against results/all -o results/all/reproducibility.csv
 # across seeds: each layout once per seed, compared with the first seed's drawing (its own table)
 uv run layout-benchmark reproducibility benchmark.yaml --seeds 0,1,2,3,4 -o seeds.csv
+# building on a previous layout: 20% of the reactions removed, laid out, extended to the full model (its own table)
+uv run layout-benchmark extend benchmark.yaml -o results/all/extend.csv --fraction 0.2 --scenarios tail,random
 ```
 
 `--append` keeps the other models' rows in `results.csv`; with `--layouts`, only those layouts' rows are replaced

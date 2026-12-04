@@ -180,3 +180,15 @@ def test_cli_reproducibility_seeds_rejects_against_and_a_single_seed(tmp_path, t
     assert one.exit_code != 0 and "at least two" in one.output
     both = CliRunner().invoke(main, [*args, "--seeds", "0,1", "--against", str(tmp_path)])
     assert both.exit_code != 0 and "--against" in both.output
+
+
+def test_shifts_match_compare_runs():
+    """Issue #18: the shift code is shared by the reproducibility check and the extension check."""
+    from layout_benchmark.reproducibility import compare_runs, shifts
+
+    first = {"a": (0.0, 0.0), "b": (3.0, 0.0), "c": (0.0, 4.0)}
+    second = {"a": (0.0, 0.0), "b": (3.0, 0.0), "c": (3.0, 4.0), "d": (9.0, 9.0)}
+    ids, a, b, shift = shifts(first, second)
+    assert ids == ["a", "b", "c"] and a.shape == b.shape == (3, 2)
+    assert shift.max() == compare_runs(first, second)["max_shift"]
+    assert shifts({"a": (0, 0), "b": (1, 1)}, {"a": (0, 0), "b": (1, 1)})[3] is None  # fewer than 3 shared

@@ -57,6 +57,22 @@ def _mirrored(a: np.ndarray, b: np.ndarray) -> bool:
     return bool(np.linalg.det(u @ vt) < 0)
 
 
+def shifts(first: Positions, second: Positions) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray | None]:
+    """The drawn nodes two drawings share (sorted), their coordinates in each, and how far each moved, in the tools'
+    own coordinates, as a fraction of the larger drawing's diagonal; the shifts are None with fewer than three
+    shared nodes or when both drawings put them all at one point. Used by ``compare_runs`` and the extension check
+    (``extend``), so both measure a shift the same way."""
+    nodes = sorted(set(first) & set(second))
+    a = np.array([first[n] for n in nodes], dtype=float).reshape(-1, 2)
+    b = np.array([second[n] for n in nodes], dtype=float).reshape(-1, 2)
+    if len(nodes) < 3:
+        return nodes, a, b, None
+    diagonal = max(math.hypot(*np.ptp(a, axis=0)), math.hypot(*np.ptp(b, axis=0)))
+    if diagonal == 0:
+        return nodes, a, b, None
+    return nodes, a, b, np.linalg.norm(a - b, axis=1) / diagonal
+
+
 def compare_runs(first: Positions, second: Positions) -> dict[str, object]:
     """Compare two runs of one layout on one model, from the positions of their drawn nodes.
 
@@ -73,7 +89,7 @@ def compare_runs(first: Positions, second: Positions) -> dict[str, object]:
     as a fraction of the larger drawing's diagonal (0 when exact). ``procrustes``: the disparity that remains
     after the best alignment (0 to 1). ``nodes_in_one_run``: drawn nodes that only one of the runs has.
     """
-    nodes = sorted(set(first) & set(second))
+    nodes, a, b, shift = shifts(first, second)
     result: dict[str, object] = {
         "verdict": "too_small",
         "max_shift": None,
@@ -83,15 +99,9 @@ def compare_runs(first: Positions, second: Positions) -> dict[str, object]:
         "nodes_compared": len(nodes),
         "nodes_in_one_run": len(set(first) ^ set(second)),
     }
-    if len(nodes) < 3:
+    if shift is None:
         return result
-    a = np.array([first[n] for n in nodes], dtype=float)
-    b = np.array([second[n] for n in nodes], dtype=float)
-    diagonal = max(math.hypot(*np.ptp(a, axis=0)), math.hypot(*np.ptp(b, axis=0)))
-    if diagonal == 0:
-        return result
-    shifts = np.linalg.norm(a - b, axis=1) / diagonal
-    result["max_shift"], result["median_shift"] = float(shifts.max()), float(np.median(shifts))
+    result["max_shift"], result["median_shift"] = float(shift.max()), float(np.median(shift))
     try:
         disparity = float(procrustes(a, b)[2])
     except ValueError:  # one run puts every node at one point
